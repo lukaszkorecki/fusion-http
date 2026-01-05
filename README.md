@@ -15,6 +15,12 @@ Secondly, `fusion-http` is much smaller than Jetty and comes with less baggage b
 - no websocket support - not a deal breaker for most, but YMMV
 - only synchronous Ring handlers are supported - using virtual threads as the backbone mitigates the need for an async-style API however, it also means that certain HTTP protocol features are not supported such as SSE (server-sent events) due to how the request lifecycle is handled in `java-http`
 
+# Features
+
+- Ring-compliant adapter, just pass your handler and specify a port
+- implements logging bridge for slf4j - this makes it work with `clojure.tools.logging`, [Mokujin 🪵](https://github.com/lukaszkorecki/mokujin)) or anything else really that works with slf4j
+- zero-dependency Component
+
 
 ## Getting started
 
@@ -37,11 +43,11 @@ Secondly, `fusion-http` is much smaller than Jetty and comes with less baggage b
   (fusion-http.server/create app {:port 3000}))
 ```
 
-To stop the server, invoke `.close` on the instance. Because `HTTPServer` class implements `AutoCloseable`, `with-open` will also work. The server will not block the main thread so it's best to use it with Component or something similar.
+To stop the server, invoke `.close` on the instance. Because `HTTPServer` class implements `AutoCloseable`, `with-open` will also work. The server will not block the main thread so it's best to use it with Component or something similar. You can also use `fusion-http.server.component` namespace to create a Component - see tests for details.
 
 ## Progress
 
 - [x] make it work with a CRUD API implemented using typical Ring stack (core, middlewares, defaults, Ring-compat router and JSON based serde)
 - [x] verify it works over HTTP
 - [ ] finalize naming of things
-- [ ] more docs, doc strings, recipes
+- [ ] more docs, doc strings, examples
