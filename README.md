@@ -45,6 +45,36 @@ Conversely, there are missing features worth mentioning:
   (fusion-http.server/create app {:port 3000}))
 ```
 
+### Configuration options
+
+The second argument to `create` is a configuration map. All keys are optional except `:port` (which defaults to `3000`). Duration values accept either a number of seconds or a `java.time.Duration` instance.
+
+| Key | Type | Description |
+|-----|------|-------------|
+| `:port` | `integer` | Port to listen on. Default: `3000` |
+| `:context-path` | `string` | URI prefix the server handles |
+| `:compress-by-default` | `boolean` | Whether responses are compressed when `Accept-Encoding` is present. Default: `true` |
+| `:base-dir` | `string` | Base directory for the server |
+| `:initial-read-timeout` | `number/Duration` | Timeout for the first byte read after socket accept. Default: `2s` |
+| `:keep-alive-timeout` | `number/Duration` | Idle timeout between keep-alive requests. Default: `20s` |
+| `:processing-timeout` | `number/Duration` | Timeout between request fully read and first response byte. Default: `10s` |
+| `:shutdown-duration` | `number/Duration` | Max wait for worker threads during shutdown. Default: `10s` |
+| `:request-buffer-size` | `integer` | Size of the request read buffer in bytes. Default: `16KB` |
+| `:response-buffer-size` | `integer` | Size of the response buffer in bytes. Default: `64KB` |
+| `:chunked-buffer-size` | `integer` | Buffer size for chunked transfer-encoding in bytes. Default: `4KB` |
+| `:max-pending-socket-connections` | `integer` | Max queued socket connections per listener. Default: `250` |
+| `:max-request-body-size` | `map` | Map of `Content-Type` → max bytes (e.g. `{"*" 134217728}`). Default: `128MB` for `*`, `10MB` for `application/x-www-form-urlencoded` |
+| `:max-request-header-size` | `integer` | Max HTTP request header size in bytes. Default: `128KB` |
+| `:max-requests-per-connection` | `integer` | Max requests on a single persistent connection. Default: `100000` |
+| `:max-response-chunk-size` | `integer` | Max chunk size in response in bytes. Default: `16KB` |
+| `:max-bytes-to-drain` | `integer` | Max bytes to drain from unread request body on keep-alive. Default: `256KB` |
+| `:minimum-read-throughput` | `long` | Min client read speed in bytes/sec (`-1` to disable). Default: `16KB/s` |
+| `:minimum-write-throughput` | `long` | Min client write speed in bytes/sec (`-1` to disable). Default: `16KB/s` |
+| `:read-throughput-calculation-delay` | `number/Duration` | Delay before enforcing min read throughput. Default: `5s` |
+| `:write-throughput-calculation-delay` | `number/Duration` | Delay before enforcing min write throughput. Default: `5s` |
+
+See the [HTTPServerConfiguration reference](https://github.com/FusionAuth/java-http/blob/main/src/main/java/io/fusionauth/http/server/HTTPServerConfiguration.java) for more details on each option.
+
 To stop the server, invoke `.close` on the instance. Because `HTTPServer` class implements `AutoCloseable`, `with-open` will also work. The server will not block the main thread so it's best to use it with Component or something similar. 
 
 You can also use `fusion-http.server.component` namespace to create a Component - which provides automatic dependency injection. See tests for details.
